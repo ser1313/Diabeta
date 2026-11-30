@@ -71,10 +71,11 @@ En los pull requests solo se ejecuta `verify-release`, que compila sin secretos
 (con el dominio reservado `example.invalid`), comprueba que el APK no es depurable
 ni permite HTTP sin cifrar, y no publica nada.
 
-Alternativa sin GitHub: compilar en tu PC con Flutter 3.29.0:
+Alternativa sin GitHub: compilar en tu PC con Flutter 3.47.9, la misma versión que usa CI:
 ```
 cd apps/mobile
-flutter build apk --release --dart-define=API_URL=https://TU-URL --dart-define=DIABETA_BETA=true
+flutter pub get --enforce-lockfile
+flutter build apk --no-pub --release --dart-define=API_URL=https://TU-URL --dart-define=DIABETA_BETA=true
 ```
 
 ## 3. Descarga directa en el Samsung, sin Artifacts
