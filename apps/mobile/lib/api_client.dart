@@ -65,6 +65,28 @@ class ApiClient {
   }
   Future<Map<String, dynamic>> patch(String path, Map<String, dynamic> body) => _request((headers) => http.patch(Uri.parse(baseUrl + path), headers: {...headers, 'Content-Type': 'application/json'}, body: jsonEncode(body)));
   Future<Map<String, dynamic>> post(String path, Map<String, dynamic> body) => _request((headers) => http.post(Uri.parse(baseUrl + path), headers: {...headers, 'Content-Type': 'application/json'}, body: jsonEncode(body)));
+  Future<String> exportGlucoseCsv(String from, String to) async {
+    final session = await token();
+    if (session == null || session.isEmpty) {
+      throw const ApiException(401, 'Inicia sesión para exportar el historial.');
+    }
+    final uri = Uri.parse('$baseUrl/glucose/export.csv').replace(
+      queryParameters: {'from': from, 'to': to},
+    );
+    final response = await http.get(uri, headers: {
+      'Accept': 'text/csv',
+      'Authorization': 'Bearer $session',
+    }).timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) {
+      throw ApiException(response.statusCode, _responseMessage(response.body));
+    }
+    final type = response.headers['content-type']?.split(';').first.trim();
+    if (type != 'text/csv') {
+      throw const ApiException(502, 'La API no devolvió un archivo CSV.');
+    }
+    return utf8.decode(response.bodyBytes);
+  }
+
   Future<List<dynamic>> getList(String path) async {
     final t = await token();
     final r = await http.get(Uri.parse(baseUrl + path), headers: {if (t != null) 'Authorization': 'Bearer $t'});
